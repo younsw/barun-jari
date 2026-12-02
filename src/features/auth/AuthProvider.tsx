@@ -136,6 +136,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await authService.setMemberAdmin(userId, isAdmin);
       if (userId === user?.id) await refresh();
     },
+    deleteMember: (userId) => authService.deleteMember(userId),
   }), [user, loading, passwordRecovery, linkError, viewAsUser, refresh]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

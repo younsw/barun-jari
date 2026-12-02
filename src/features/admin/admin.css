@@ -170,3 +170,11 @@
 .admin-point-split small { color: #8a9690; font-size: 11px; }
 .admin-photo-toggle { align-self: flex-start; padding: 7px 12px; border: 1px solid #cfe0d6; border-radius: 10px; color: #176345; background: #f2f8f4; font-size: 12px; font-weight: 800; cursor: pointer; }
 .admin-photo-toggle:disabled { opacity: .6; }
+
+/* 회원 관리: 일반 회원 탈퇴 처리 (2026-12-02) */
+.admin-member-actions { display: flex; gap: 6px; }
+.admin-member-actions .admin-role-button { flex: 1; }
+.admin-delete-button { height: 36px; margin-top: 6px; padding: 0 14px; border: 1px solid #f0cfcf; border-radius: 11px; color: #b23b3b; background: #fff6f6; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.admin-delete-button:disabled { opacity: .5; }
+.admin-confirm.danger-zone { border: 1px solid #f0cfcf; background: #fff8f8; }
+.admin-confirm.danger-zone .admin-search { margin-top: 8px; }

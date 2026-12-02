@@ -56,6 +56,8 @@ export interface AuthService {
   listMembers(): Promise<Member[]>;
   /** 관리자: 관리자로 지정(true) 또는 일반 회원으로 변경(false). 관리자가 0명이 되면 거절 */
   setMemberAdmin(userId: string, isAdmin: boolean): Promise<void>;
+  /** 관리자: 일반 회원 탈퇴 처리(사진·신고·포인트·인증 기록 삭제). 본인·관리자 계정은 거절 (만든 날: 2026-12-02) */
+  deleteMember(userId: string): Promise<void>;
   /** event는 "PASSWORD_RECOVERY"처럼 Supabase Auth 이벤트 이름 */
   onAuthChange(callback: (event?: string) => void): () => void;
 }

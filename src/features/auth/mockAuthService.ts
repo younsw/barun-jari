@@ -166,6 +166,16 @@ export function createMockAuthService(): AuthService {
       listeners.forEach((fn) => fn());
     },
 
+    async deleteMember(userId) {
+      requireAdmin();
+      const target = memoryUsers.find((user) => user.id === userId);
+      if (!target) throw new Error("회원을 찾을 수 없어요.");
+      if (target.id === findCurrent()?.id) throw new Error("본인 계정은 마이페이지에서 탈퇴해 주세요.");
+      if (target.isAdmin) throw new Error("관리자 계정은 먼저 일반 회원으로 바꾼 뒤 탈퇴시킬 수 있어요.");
+      saveUsers(memoryUsers.filter((user) => user.id !== userId));
+      listeners.forEach((fn) => fn());
+    },
+
     onAuthChange(callback) {
       listeners.add(callback);
       return () => listeners.delete(callback);

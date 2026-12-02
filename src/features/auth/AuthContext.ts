@@ -36,6 +36,7 @@ export type AuthContextValue = {
   listMembers: () => Promise<Member[]>;
   /** 나 자신을 일반 회원으로 바꾸면 내 정보도 다시 읽는다 */
   setMemberAdmin: (userId: string, isAdmin: boolean) => Promise<void>;
+  deleteMember: (userId: string) => Promise<void>;
 };
 
 /** 로그인 상태 Context (AuthProvider가 값을 채운다) (만든 날: 2026-10-28) */

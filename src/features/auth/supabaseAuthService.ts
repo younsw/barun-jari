@@ -145,6 +145,15 @@ export function createSupabaseAuthService(supabase: SupabaseClient): AuthService
       if (error) throw toKoreanError(error.message);
     },
 
+    // 관리자 회원 탈퇴: 사진을 먼저 지우고(019 관리자 삭제 권한) 서버 함수가 계정과 기록을 지운다
+    async deleteMember(userId) {
+      const bucket = supabase.storage.from("report-photos");
+      const { data: files } = await bucket.list(userId, { limit: 1000 });
+      if (files?.length) await bucket.remove(files.map((file) => `${userId}/${file.name}`));
+      const { error } = await supabase.rpc("admin_delete_member", { p_user_id: userId });
+      if (error) throw toKoreanError(error.message);
+    },
+
     onAuthChange(callback) {
       const { data } = supabase.auth.onAuthStateChange((event) => callback(event));
       return () => data.subscription.unsubscribe();

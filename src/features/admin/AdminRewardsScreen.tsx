@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { listCheckins, listPointActivity, reviewCheckin, type AdminCheckin, type CheckinReview, type PointActivity } from "./adminService";
 import { errorText, formatDateTime, pointReasonLabels } from "./adminLabels";
+import { getReportPhotoUrl } from "../reports/reportService";
 
 /** 화면 안 보기 전환: 인증 검토·회원별·내역 (만든 날: 2026-11-11) */
 type View = "review" | "members" | "history";
@@ -17,12 +18,15 @@ export default function AdminRewardsScreen() {
   const [checkins, setCheckins] = useState<AdminCheckin[] | null>(null);
   const [points, setPoints] = useState<PointActivity[] | null>(null);
   const [onlyFlagged, setOnlyFlagged] = useState(true);
+  // 적립 내역 기간(서버 최대 90일)과 지급 사유 필터
+  const [days, setDays] = useState<7 | 30 | 90>(7);
+  const [reasonFilter, setReasonFilter] = useState<"all" | "report_accepted" | "onsite_checkin">("all");
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
     setError("");
     try {
-      const [c, p] = await Promise.all([listCheckins(), listPointActivity(7)]);
+      const [c, p] = await Promise.all([listCheckins(), listPointActivity(days)]);
       setCheckins(c);
       setPoints(p);
     } catch (caught) {
@@ -30,7 +34,7 @@ export default function AdminRewardsScreen() {
       setCheckins([]);
       setPoints([]);
     }
-  }, []);
+  }, [days]);
   useEffect(() => { void load(); }, [load]);
 
   const perMember = useMemo(() => {
@@ -53,14 +57,30 @@ export default function AdminRewardsScreen() {
   const flaggedOpen = (checkins ?? []).filter((c) => c.flagged && c.reviewStatus === "none").length;
   const visibleCheckins = (checkins ?? []).filter((c) => !onlyFlagged || c.flagged);
   const weekTotal = (points ?? []).reduce((sum, p) => sum + p.amount, 0);
+  // 지급 사유별 합계: 오류 신고 반영 / 현장 인증
+  const byReason = (reason: string) => {
+    const rows = (points ?? []).filter((p) => p.reason === reason);
+    return { total: rows.reduce((sum, p) => sum + p.amount, 0), count: rows.length };
+  };
+  const reportPoints = byReason("report_accepted");
+  const checkinPoints = byReason("onsite_checkin");
+  const visiblePoints = (points ?? []).filter((p) => reasonFilter === "all" || p.reason === reasonFilter);
 
   return (
     <>
       <div className="admin-summary">
-        <div><span>최근 7일 지급</span><strong>{points === null ? "-" : `${weekTotal}P`}</strong></div>
+        <div><span>최근 {days}일 지급</span><strong>{points === null ? "-" : `${weekTotal}P`}</strong></div>
         <div><span>검토 필요</span><strong className={flaggedOpen ? "warn" : ""}>{checkins === null ? "-" : `${flaggedOpen}건`}</strong></div>
         <button onClick={() => void load()}>새로고침</button>
       </div>
+      <div className="admin-point-split">
+        <div><span>오류 신고 반영</span><strong>{points === null ? "-" : `${reportPoints.total}P`}</strong><small>{reportPoints.count}건</small></div>
+        <div><span>현장 인증</span><strong>{points === null ? "-" : `${checkinPoints.total}P`}</strong><small>{checkinPoints.count}건</small></div>
+      </div>
+      <div className="admin-chips" role="group" aria-label="기간">
+        {([7, 30, 90] as const).map((d) => <button key={d} className={days === d ? "active" : ""} onClick={() => setDays(d)}>최근 {d}일</button>)}
+      </div>
+      <p className="admin-hint">후원 예산의 &apos;지급&apos;은 기간과 상관없이 지금까지 지급한 전체 포인트예요. 여기 합계는 고른 기간만 보여줘요.</p>
       <p className="admin-hint">의심 기준: 같은 회원이 10분 안에 다시 인증 · 같은 장소를 최근 7일 중 3일 이상 인증. 포인트 회수·이용 제한은 추후 정책을 정한 뒤 붙여요.</p>
       <div className="admin-chips">
         <button className={view === "review" ? "active" : ""} onClick={() => setView("review")}>인증 검토</button>
@@ -83,7 +103,7 @@ export default function AdminRewardsScreen() {
 
       {view === "members" && (
         <div className="admin-list">
-          {points !== null && perMember.length === 0 && <p className="admin-muted">최근 7일 적립이 없어요.</p>}
+          {points !== null && perMember.length === 0 && <p className="admin-muted">최근 {days}일 적립이 없어요.</p>}
           {perMember.map(([userId, row]) => (
             <article className="admin-card" key={userId}>
               <div className="admin-card-head">
@@ -98,8 +118,13 @@ export default function AdminRewardsScreen() {
 
       {view === "history" && (
         <div className="admin-compact-list">
-          {points !== null && points.length === 0 && <p className="admin-muted">최근 7일 적립이 없어요.</p>}
-          {points?.map((p) => (
+          <div className="admin-chips" role="group" aria-label="지급 사유">
+            <button className={reasonFilter === "all" ? "active" : ""} onClick={() => setReasonFilter("all")}>전체</button>
+            <button className={reasonFilter === "report_accepted" ? "active" : ""} onClick={() => setReasonFilter("report_accepted")}>오류 신고</button>
+            <button className={reasonFilter === "onsite_checkin" ? "active" : ""} onClick={() => setReasonFilter("onsite_checkin")}>현장 인증</button>
+          </div>
+          {points !== null && visiblePoints.length === 0 && <p className="admin-muted">최근 {days}일 적립이 없어요.</p>}
+          {visiblePoints.map((p) => (
             <div className="row" key={p.id}>
               <div>
                 <strong>{p.nickname ?? "탈퇴 회원"} · {pointReasonLabels[p.reason] ?? p.reason}</strong>
@@ -119,6 +144,17 @@ function CheckinCard({ checkin, onSaved }: { checkin: AdminCheckin; onSaved: () 
   const [note, setNote] = useState(checkin.reviewNote ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // 인증 사진: 누를 때만 1시간짜리 임시 링크를 받아 보여준다 (비공개 버킷)
+  const [photo, setPhoto] = useState<{ state: "hidden" | "loading" | "shown" | "failed"; url?: string }>({ state: "hidden" });
+
+  const togglePhoto = async () => {
+    if (photo.state === "shown") return setPhoto({ ...photo, state: "hidden" });
+    if (photo.url) return setPhoto({ ...photo, state: "shown" });
+    if (!checkin.photoPath) return;
+    setPhoto({ state: "loading" });
+    const url = await getReportPhotoUrl(checkin.photoPath).catch(() => null);
+    setPhoto(url ? { state: "shown", url } : { state: "failed" });
+  };
 
   const save = async (status: CheckinReview) => {
     setBusy(true);
@@ -147,6 +183,13 @@ function CheckinCard({ checkin, onSaved }: { checkin: AdminCheckin; onSaved: () 
           {checkin.samePlaceDays >= 3 && <span>같은 장소 7일 중 {checkin.samePlaceDays}일</span>}
         </div>
       )}
+      {checkin.photoPath
+        ? <button className="admin-photo-toggle" onClick={() => void togglePhoto()} disabled={photo.state === "loading"}>
+            {photo.state === "loading" ? "사진 불러오는 중…" : photo.state === "shown" ? "사진 접기" : "인증 사진 보기"}
+          </button>
+        : <small className="admin-muted">첨부 사진 없음</small>}
+      {photo.state === "shown" && photo.url && <img className="admin-photo" src={photo.url} alt={`${checkin.facilityName} 현장 인증 사진`} />}
+      {photo.state === "failed" && <p className="admin-muted">사진을 불러오지 못했어요.</p>}
       <input className="admin-search compact" value={note} maxLength={300} onChange={(event) => setNote(event.target.value)} placeholder="검토 메모 (선택)" />
       {error && <p className="admin-error" role="alert">{error}</p>}
       <div className="admin-actions three">

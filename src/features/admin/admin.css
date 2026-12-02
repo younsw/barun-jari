@@ -182,11 +182,19 @@
 /* 공통 새로고침 버튼 상태 (2026-12-02) */
 .admin-refresh { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; transition: background .2s, opacity .2s; }
 .admin-refresh svg { flex: none; }
-.admin-refresh.loading { opacity: .85; cursor: progress; }
-.admin-refresh.loading svg { animation: admin-spin .8s linear infinite; }
+.admin-refresh.loading { cursor: progress; }
+.admin-refresh.loading .admin-refresh-icon { animation: admin-spin .8s linear infinite; }
 .admin-refresh.done { background: #2f8a63; }
 @keyframes admin-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .admin-refresh.loading svg { animation-duration: 2s; } }
+@media (prefers-reduced-motion: reduce) { .admin-refresh.loading .admin-refresh-icon { animation-duration: 2s; } }
 .admin-filter-row { grid-template-columns: 112px 1fr auto; }
 .admin-refresh.inline { height: 42px; margin-top: 12px; padding: 0 12px; border: 0; border-radius: 12px; color: #fff; background: #176345; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
 .admin-refresh.inline.done { background: #2f8a63; }
+/* 요약 칸의 회색 글자 규칙(.admin-summary span)이 버튼 글자까지 어둡게 하던 문제 수정, 글자가 바뀌어도 폭이 흔들리지 않게 (2026-12-02) */
+.admin-refresh span { color: inherit; font-size: inherit; font-weight: inherit; }
+.admin-refresh { justify-content: center; min-width: 92px; }
+.admin-member-actions { gap: 8px; }
+/* iOS Safari: 버튼 전체 반투명 + SVG 회전이 겹치면 잔상이 남아 버튼이 두 개처럼 보였다 → 아이콘 감싼 칸만 회전, 반투명 제거 (2026-12-02) */
+.admin-refresh-icon { width: 13px; height: 13px; display: inline-flex; flex: none; font-style: normal; transform-origin: 50% 50%; will-change: transform; }
+.admin-refresh-icon svg { display: block; }
+.admin-refresh:disabled { opacity: 1; }

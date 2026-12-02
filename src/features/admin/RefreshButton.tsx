@@ -31,9 +31,9 @@ export default function RefreshButton({ onRefresh, className = "" }: { onRefresh
 
   return (
     <button className={`admin-refresh ${state} ${className}`} onClick={() => void run()} disabled={state === "loading"} aria-busy={state === "loading"}>
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <i className="admin-refresh-icon" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {state === "done" ? <path d="m5 12 5 5 9-10" /> : <><path d="M20 12a8 8 0 1 1-2.34-5.66" /><path d="M20 4v5h-5" /></>}
-      </svg>
+      </svg></i>
       <span role="status">{state === "loading" ? "새로고침 중" : state === "done" ? "업데이트됨" : "새로고침"}</span>
     </button>
   );

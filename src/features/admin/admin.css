@@ -190,3 +190,7 @@
 .admin-filter-row { grid-template-columns: 112px 1fr auto; }
 .admin-refresh.inline { height: 42px; margin-top: 12px; padding: 0 12px; border: 0; border-radius: 12px; color: #fff; background: #176345; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
 .admin-refresh.inline.done { background: #2f8a63; }
+/* 요약 칸의 회색 글자 규칙(.admin-summary span)이 버튼 글자까지 어둡게 하던 문제 수정, 글자가 바뀌어도 폭이 흔들리지 않게 (2026-12-02) */
+.admin-refresh span { color: inherit; font-size: inherit; font-weight: inherit; }
+.admin-refresh { justify-content: center; min-width: 92px; }
+.admin-member-actions { gap: 8px; }

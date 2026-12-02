@@ -182,3 +182,60 @@
   .list-page .list-heading { margin-top: 6px; }
   .list-page .place-list { display: flex; flex-direction: column; gap: 8px; }
 }
+
+/*
+ * 지도 전체 화면 (2026-12-02)
+ * - PC 폭에서 .map-preview.live 높이(320px)가 전체 화면 높이를 덮어쓰던 문제 수정
+ * - 전체 화면일 때 하단 탭바 숨김
+ * - 1024px 이상: 지도 위 왼쪽에 떠 있는 목록 패널 (접기 가능)
+ */
+.map-preview.live.fullscreen { height: auto; }
+body.map-fullscreen-open .bottom-navigation { display: none; }
+.map-side-panel { display: none; }
+
+@media (min-width: 1024px) {
+  .map-side-panel {
+    position: absolute;
+    z-index: 6;
+    top: 16px;
+    bottom: 16px;
+    left: 16px;
+    width: 380px;
+    display: flex;
+    transition: transform .25s ease;
+  }
+  .map-side-panel.collapsed { transform: translateX(calc(-100% - 16px)); }
+  .map-side-inner {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px 16px 16px;
+    border: 1px solid #dae3de;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, .97);
+    box-shadow: 0 12px 36px rgba(26, 61, 45, .18);
+  }
+  .map-side-inner .filters { flex-wrap: wrap; }
+  .map-side-inner .list-heading { margin: 0; }
+  .map-side-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
+  .map-side-toggle {
+    position: absolute;
+    top: 50%;
+    right: -30px;
+    width: 30px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid #dae3de;
+    border-left: 0;
+    border-radius: 0 12px 12px 0;
+    color: #176345;
+    background: rgba(255, 255, 255, .97);
+    box-shadow: 4px 4px 12px rgba(26, 61, 45, .12);
+    transform: translateY(-50%);
+    cursor: pointer;
+  }
+}

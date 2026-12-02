@@ -63,18 +63,22 @@ function Icon({ name, size = 20 }: { name: "search" | "location" | "refresh" | "
 
 // 첫 화면 지도: 키가 있으면 내 위치 중심 카카오 지도, 없거나 실패하면 기존 목업
 // 만든 날: 2026-10-28
-function MapPreview({ userLocation, focus, places, onSelect }: { userLocation: LatLng | null; focus: SearchedArea | null; places: PlaceView[]; onSelect: (id: number) => void }) {
+function MapPreview({ userLocation, focus, places, onSelect, filters }: { userLocation: LatLng | null; focus: SearchedArea | null; places: PlaceView[]; onSelect: (id: number) => void; filters?: ReactNode }) {
   const [mapAvailable, setMapAvailable] = useState(hasKakaoMapKey);
   const [fullscreen, setFullscreen] = useState(false);
+  // PC 전체 화면: 왼쪽에 떠 있는 목록 패널 (접기 가능, 모바일에서는 CSS로 숨김)
+  const [panelOpen, setPanelOpen] = useState(true);
   // 전체 화면일 때 Esc로 닫고, 뒤 화면이 스크롤되지 않게 막는다
   useEffect(() => {
     if (!fullscreen) return;
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && setFullscreen(false);
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    document.body.classList.add("map-fullscreen-open");
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = overflow;
+      document.body.classList.remove("map-fullscreen-open");
       window.removeEventListener("keydown", onKey);
     };
   }, [fullscreen]);
@@ -88,7 +92,25 @@ function MapPreview({ userLocation, focus, places, onSelect }: { userLocation: L
       <button className="map-fullscreen-toggle" onClick={() => setFullscreen(!fullscreen)} aria-label={fullscreen ? "전체 화면 닫기" : "지도 전체 화면으로 보기"}>
         <Icon name={fullscreen ? "close" : "expand"} size={fullscreen ? 20 : 17} />
       </button>
-      {!userLocation && !focus && <span className="map-hint">위치 권한을 허용하면 내 위치 중심으로 보여드려요</span>}
+      {fullscreen && <aside className={`map-side-panel ${panelOpen ? "" : "collapsed"}`} aria-label="주변 흡연시설 목록">
+        <div className="map-side-inner">
+          {filters}
+          <div className="list-heading"><div><strong>주변 흡연시설</strong><span>{places.length}곳</span></div></div>
+          <div className="map-side-list">
+            {places.length ? places.map((place) =>
+              <button className="place-card" key={place.id} onClick={() => { setFullscreen(false); onSelect(place.id); }}>
+                <span className="card-pin"><Icon name="pin" size={19} /></span>
+                <span className="place-copy"><strong>{place.name}</strong><span>{place.address}</span><small><b>{formatDistance(place.meters)}</b><i />{place.category}</small></span>
+                <Icon name="chevron" size={18} />
+              </button>
+            ) : <EmptyState />}
+          </div>
+        </div>
+        <button className="map-side-toggle" onClick={() => setPanelOpen(!panelOpen)} aria-label={panelOpen ? "목록 접기" : "목록 펼치기"} aria-expanded={panelOpen}>
+          <span style={{ display: "inline-flex", transform: panelOpen ? "rotate(180deg)" : "none" }}><Icon name="chevron" size={18} /></span>
+        </button>
+      </aside>}
+      {!userLocation && !focus && !fullscreen && <span className="map-hint">위치 권한을 허용하면 내 위치 중심으로 보여드려요</span>}
     </div>;
   }
   return <div className="map-preview" aria-label="목업 지도 미리보기">
@@ -266,6 +288,9 @@ function MainApp() {
       .filter((place) => !keyword || `${place.name} ${place.address}`.toLowerCase().includes(keyword))
       .sort((a, b) => (a.meters ?? Infinity) - (b.meters ?? Infinity));
   }, [placeViews, filter, query, searchArea]);
+  const filterChips = <div className="filters">{categories.slice(0, 4).map((item) =>
+    <button key={item} className={filter === item ? "active" : ""} onClick={() => setFilter(item)}>{item}</button>
+  )}</div>;
 
   // 검색 요청 번호: 응답을 기다리는 동안 검색어를 바꾸거나 다시 검색하면 늦게 온 이전 응답은 버린다
   const searchSeq = useRef(0);
@@ -434,11 +459,9 @@ function MainApp() {
         </div>}
         {searchMessage && <p className="search-message">{searchMessage}</p>}
 
-        <div className="filters">{categories.slice(0, 4).map((item) =>
-          <button key={item} className={filter === item ? "active" : ""} onClick={() => setFilter(item)}>{item}</button>
-        )}</div>
+        {filterChips}
 
-        <MapPreview userLocation={located} focus={searchArea} places={filtered} onSelect={(id) => {
+        <MapPreview userLocation={located} focus={searchArea} places={filtered} filters={filterChips} onSelect={(id) => {
           const place = filtered.find((item) => item.id === id);
           if (place) openDetail(place);
         }} />

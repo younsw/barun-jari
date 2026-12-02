@@ -161,3 +161,10 @@
 .admin-alert-box .admin-compact-list { width: 100%; }
 .admin-summary strong.minus, .admin-budget b.minus { color: #b6402f; }
 .admin-budget .bar i.low { background: #d08a2c; }
+
+/* 리워드 모니터링: 지급 사유별 합계 (2026-12-02) */
+.admin-point-split { margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.admin-point-split > div { padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; border: 1px solid #dfe8e3; border-radius: 13px; background: #fff; }
+.admin-point-split span { color: #688075; font-size: 11px; font-weight: 700; }
+.admin-point-split strong { color: #176345; font-size: 18px; font-weight: 800; }
+.admin-point-split small { color: #8a9690; font-size: 11px; }

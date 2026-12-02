@@ -63,7 +63,9 @@ function Icon({ name, size = 20 }: { name: "search" | "location" | "refresh" | "
 
 // 첫 화면 지도: 키가 있으면 내 위치 중심 카카오 지도, 없거나 실패하면 기존 목업
 // 만든 날: 2026-10-28
-function MapPreview({ userLocation, focus, places, onSelect, filters }: { userLocation: LatLng | null; focus: SearchedArea | null; places: PlaceView[]; onSelect: (id: number) => void; filters?: ReactNode }) {
+function MapPreview({ userLocation, focus, places, onSelect, filters, onSearchHere }: { userLocation: LatLng | null; focus: SearchedArea | null; places: PlaceView[]; onSelect: (id: number) => void; filters?: ReactNode; onSearchHere?: (center: LatLng) => void }) {
+  // 지도를 끌어서 옮긴 가운데 좌표. 있으면 "이 위치에서 다시 검색" 버튼을 띄운다
+  const [movedCenter, setMovedCenter] = useState<LatLng | null>(null);
   const [mapAvailable, setMapAvailable] = useState(hasKakaoMapKey);
   const [fullscreen, setFullscreen] = useState(false);
   // PC 전체 화면: 왼쪽에 떠 있는 목록 패널 (접기 가능, 모바일에서는 CSS로 숨김)
@@ -88,7 +90,10 @@ function MapPreview({ userLocation, focus, places, onSelect, filters }: { userLo
   }), [places]);
   if (mapAvailable) {
     return <div className={`map-preview live ${fullscreen ? "fullscreen" : ""}`}>
-      <NearbyMap userLocation={userLocation} focus={focus} places={nearby} onSelect={(id) => { setFullscreen(false); onSelect(id); }} onUnavailable={() => setMapAvailable(false)} />
+      <NearbyMap userLocation={userLocation} focus={focus} places={nearby} onSelect={(id) => { setFullscreen(false); onSelect(id); }} onUnavailable={() => setMapAvailable(false)} onMoved={setMovedCenter} />
+      {movedCenter && onSearchHere && <button className="map-search-here" onClick={() => { onSearchHere(movedCenter); setMovedCenter(null); }}>
+        <Icon name="search" size={15} />이 위치에서 다시 검색
+      </button>}
       <button className="map-fullscreen-toggle" onClick={() => setFullscreen(!fullscreen)} aria-label={fullscreen ? "전체 화면 닫기" : "지도 전체 화면으로 보기"}>
         <Icon name={fullscreen ? "close" : "expand"} size={fullscreen ? 20 : 17} />
       </button>
@@ -331,6 +336,15 @@ function MainApp() {
     if (searchArea && value.trim() !== searchArea.query) setSearchArea(null);
   };
 
+  // 지도를 옮긴 뒤 "이 위치에서 다시 검색": 지도 가운데 기준 가까운 순으로 다시 보여준다
+  const searchHere = (center: LatLng) => {
+    searchSeq.current += 1;
+    setSearching(false);
+    setQuery("");
+    setSearchMessage("");
+    setSearchArea({ ...center, label: "지도에서 고른 위치", query: "", fromMap: true });
+  };
+
   const selectedPlace = placeViews.find((place) => place.id === selectedPlaceId) ?? null;
   const hasDistance = filtered.some((place) => place.meters !== null);
 
@@ -461,7 +475,7 @@ function MainApp() {
 
         {filterChips}
 
-        <MapPreview userLocation={located} focus={searchArea} places={filtered} filters={filterChips} onSelect={(id) => {
+        <MapPreview userLocation={located} focus={searchArea} places={filtered} filters={filterChips} onSearchHere={searchHere} onSelect={(id) => {
           const place = filtered.find((item) => item.id === id);
           if (place) openDetail(place);
         }} />

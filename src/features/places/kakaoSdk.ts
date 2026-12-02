@@ -42,7 +42,7 @@ export function loadKakaoMaps(): Promise<any> {
 }
 
 /** 위치 검색 결과: 좌표 + 화면에 보일 이름 (만든 날: 2026-11-11) */
-export type SearchedArea = LatLng & { label: string };
+export type SearchedArea = LatLng & { label: string; fromMap?: boolean };
 
 /** 검색어(지역명·장소명·주소)를 카카오 장소 검색 → 주소 검색 순서로 찾아 좌표를 돌려준다. 없으면 null (만든 날: 2026-11-11) */
 export async function searchLocation(query: string): Promise<SearchedArea | null> {

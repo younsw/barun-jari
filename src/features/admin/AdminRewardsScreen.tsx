@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { listCheckins, listPointActivity, reviewCheckin, type AdminCheckin, type CheckinReview, type PointActivity } from "./adminService";
 import { errorText, formatDateTime, pointReasonLabels } from "./adminLabels";
+import { getReportPhotoUrl } from "../reports/reportService";
 
 /** 화면 안 보기 전환: 인증 검토·회원별·내역 (만든 날: 2026-11-11) */
 type View = "review" | "members" | "history";
@@ -143,6 +144,17 @@ function CheckinCard({ checkin, onSaved }: { checkin: AdminCheckin; onSaved: () 
   const [note, setNote] = useState(checkin.reviewNote ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // 인증 사진: 누를 때만 1시간짜리 임시 링크를 받아 보여준다 (비공개 버킷)
+  const [photo, setPhoto] = useState<{ state: "hidden" | "loading" | "shown" | "failed"; url?: string }>({ state: "hidden" });
+
+  const togglePhoto = async () => {
+    if (photo.state === "shown") return setPhoto({ ...photo, state: "hidden" });
+    if (photo.url) return setPhoto({ ...photo, state: "shown" });
+    if (!checkin.photoPath) return;
+    setPhoto({ state: "loading" });
+    const url = await getReportPhotoUrl(checkin.photoPath).catch(() => null);
+    setPhoto(url ? { state: "shown", url } : { state: "failed" });
+  };
 
   const save = async (status: CheckinReview) => {
     setBusy(true);
@@ -171,6 +183,13 @@ function CheckinCard({ checkin, onSaved }: { checkin: AdminCheckin; onSaved: () 
           {checkin.samePlaceDays >= 3 && <span>같은 장소 7일 중 {checkin.samePlaceDays}일</span>}
         </div>
       )}
+      {checkin.photoPath
+        ? <button className="admin-photo-toggle" onClick={() => void togglePhoto()} disabled={photo.state === "loading"}>
+            {photo.state === "loading" ? "사진 불러오는 중…" : photo.state === "shown" ? "사진 접기" : "인증 사진 보기"}
+          </button>
+        : <small className="admin-muted">첨부 사진 없음</small>}
+      {photo.state === "shown" && photo.url && <img className="admin-photo" src={photo.url} alt={`${checkin.facilityName} 현장 인증 사진`} />}
+      {photo.state === "failed" && <p className="admin-muted">사진을 불러오지 못했어요.</p>}
       <input className="admin-search compact" value={note} maxLength={300} onChange={(event) => setNote(event.target.value)} placeholder="검토 메모 (선택)" />
       {error && <p className="admin-error" role="alert">{error}</p>}
       <div className="admin-actions three">

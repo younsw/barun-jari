@@ -1,10 +1,12 @@
 {
-  "description": "Find designated smoking areas easily with this location-based service, featuring real-time GPS verification and user-friendly maps to reduce smoking-related issues.",
+  "description": "내 주변 지정 흡연구역을 찾고, 현장 인증과 오류 신고로 포인트를 받는 위치 기반 서비스",
   "robots": {
     "index": false
   },
   "accessibility": {
     "addBypassLinks": false,
     "ignoreReducedMotion": false
-  }
+  },
+  "title": "바른자리",
+  "language": "ko"
 }

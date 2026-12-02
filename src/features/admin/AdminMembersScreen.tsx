@@ -4,6 +4,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { useAuth, type Member } from "../auth";
+import RefreshButton from "./RefreshButton";
 
 /** 가입일 표시 (만든 날: 2026-11-11) */
 const formatDate = (value: string) => new Date(value).toLocaleDateString("ko-KR");
@@ -76,7 +77,7 @@ export default function AdminMembersScreen() {
       <div className="admin-summary">
         <div><span>전체 회원</span><strong>{members === null ? "-" : `${members.length}명`}</strong></div>
         <div><span>관리자</span><strong>{members === null ? "-" : `${adminCount}명`}</strong></div>
-        <button onClick={() => void load()}>새로고침</button>
+        <RefreshButton onRefresh={load} />
       </div>
       <p className="admin-hint">성인 인증: 지금은 가입하면 자동으로 완료돼요. 실제 승인은 추후 외부 본인확인 업체 결과로 처리하고, 관리자는 결과만 조회해요.</p>
       <input className="admin-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="닉네임 또는 이메일 검색" />

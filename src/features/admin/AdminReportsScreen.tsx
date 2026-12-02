@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReportStatus, ReportType } from "../reports/mockReports";
 import { getReportPhotoUrl } from "../reports/reportService";
+import RefreshButton from "./RefreshButton";
 import type { AdminNavigate } from "./AdminApp";
 import { listActions, listReports, updateReport, type AdminAction, type AdminReport } from "./adminService";
 import { actionLabels, errorText, formatDateTime, reportStatusLabels, reportTypeLabels } from "./adminLabels";
@@ -20,9 +21,16 @@ export default function AdminReportsScreen({ navigate }: { navigate: AdminNaviga
   const [type, setType] = useState<ReportType | "all">("all");
   const [query, setQuery] = useState("");
 
-  useEffect(() => {
-    listReports().then(setReports).catch((caught) => { setError(errorText(caught, "신고 목록을 불러오지 못했어요.")); setReports([]); });
+  const loadList = useCallback(async () => {
+    setError("");
+    try {
+      setReports(await listReports());
+    } catch (caught) {
+      setError(errorText(caught, "신고 목록을 불러오지 못했어요."));
+      setReports([]);
+    }
   }, []);
+  useEffect(() => { void loadList(); }, [loadList]);
 
   const counts = useMemo(() => {
     const result: Record<string, number> = { all: reports?.length ?? 0 };
@@ -50,6 +58,7 @@ export default function AdminReportsScreen({ navigate }: { navigate: AdminNaviga
           {(Object.keys(reportTypeLabels) as ReportType[]).map((value) => <option key={value} value={value}>{reportTypeLabels[value]}</option>)}
         </select>
         <input className="admin-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="장소·주소·닉네임 검색" />
+        <RefreshButton onRefresh={loadList} className="inline" />
       </div>
       {error && <p className="admin-error" role="alert">{error}</p>}
       {reports === null && <p className="admin-muted">불러오는 중…</p>}

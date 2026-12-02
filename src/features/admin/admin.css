@@ -178,3 +178,15 @@
 .admin-delete-button:disabled { opacity: .5; }
 .admin-confirm.danger-zone { border: 1px solid #f0cfcf; background: #fff8f8; }
 .admin-confirm.danger-zone .admin-search { margin-top: 8px; }
+
+/* 공통 새로고침 버튼 상태 (2026-12-02) */
+.admin-refresh { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; transition: background .2s, opacity .2s; }
+.admin-refresh svg { flex: none; }
+.admin-refresh.loading { opacity: .85; cursor: progress; }
+.admin-refresh.loading svg { animation: admin-spin .8s linear infinite; }
+.admin-refresh.done { background: #2f8a63; }
+@keyframes admin-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .admin-refresh.loading svg { animation-duration: 2s; } }
+.admin-filter-row { grid-template-columns: 112px 1fr auto; }
+.admin-refresh.inline { height: 42px; margin-top: 12px; padding: 0 12px; border: 0; border-radius: 12px; color: #fff; background: #176345; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.admin-refresh.inline.done { background: #2f8a63; }

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { listCheckins, listPointActivity, reviewCheckin, type AdminCheckin, type CheckinReview, type PointActivity } from "./adminService";
 import { errorText, formatDateTime, pointReasonLabels } from "./adminLabels";
 import { getReportPhotoUrl } from "../reports/reportService";
+import RefreshButton from "./RefreshButton";
 
 /** 화면 안 보기 전환: 인증 검토·회원별·내역 (만든 날: 2026-11-11) */
 type View = "review" | "members" | "history";
@@ -17,7 +18,7 @@ export default function AdminRewardsScreen() {
   const [view, setView] = useState<View>("review");
   const [checkins, setCheckins] = useState<AdminCheckin[] | null>(null);
   const [points, setPoints] = useState<PointActivity[] | null>(null);
-  const [onlyFlagged, setOnlyFlagged] = useState(true);
+  const [onlyFlagged, setOnlyFlagged] = useState(false);
   // 적립 내역 기간(서버 최대 90일)과 지급 사유 필터
   const [days, setDays] = useState<7 | 30 | 90>(7);
   const [reasonFilter, setReasonFilter] = useState<"all" | "report_accepted" | "onsite_checkin">("all");
@@ -71,7 +72,7 @@ export default function AdminRewardsScreen() {
       <div className="admin-summary">
         <div><span>최근 {days}일 지급</span><strong>{points === null ? "-" : `${weekTotal}P`}</strong></div>
         <div><span>검토 필요</span><strong className={flaggedOpen ? "warn" : ""}>{checkins === null ? "-" : `${flaggedOpen}건`}</strong></div>
-        <button onClick={() => void load()}>새로고침</button>
+        <RefreshButton onRefresh={load} />
       </div>
       <div className="admin-point-split">
         <div><span>오류 신고 반영</span><strong>{points === null ? "-" : `${reportPoints.total}P`}</strong><small>{reportPoints.count}건</small></div>
